@@ -1,0 +1,330 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[russian]{babel}
+
+\usepackage{geometry}
+\geometry{left=25mm, right=15mm, top=20mm, bottom=20mm}
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	urlcolor=blue,
+	pdftitle={Отчет по численному дифференцированию}
+}
+
+% Настройка оформления листинга кода (с поддержкой кириллицы в pdflatex)
+\definecolor{codebg}{rgb}{0.96,0.96,0.96}
+\definecolor{codegreen}{rgb}{0,0.5,0}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+
+\lstset{
+	language=Python,
+	backgroundcolor=\color{codebg},
+	commentstyle=\color{codegreen},
+	keywordstyle=\color{blue}\bfseries,
+	numberstyle=\tiny\color{codegray},
+	stringstyle=\color{codepurple},
+	basicstyle=\ttfamily\footnotesize,
+	breakatwhitespace=false,
+	breaklines=true,
+	captionpos=b,
+	keepspaces=true,
+	numbers=left,
+	numbersep=6pt,
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	tabsize=4,
+	frame=single,
+	rulecolor=\color{black!20},
+	inputencoding=utf8,
+	extendedchars=true,
+	literate={а}{{\cyra}}1 {б}{{\cyrb}}1 {в}{{\cyrv}}1 {г}{{\cyrg}}1 {д}{{\cyrd}}1
+	{е}{{\cyre}}1 {ё}{{\cyryo}}1 {ж}{{\cyrzh}}1 {з}{{\cyrz}}1 {и}{{\cyri}}1
+	{й}{{\cyrishrt}}1 {к}{{\cyrk}}1 {л}{{\cyrl}}1 {м}{{\cyrm}}1 {н}{{\cyrn}}1
+	{о}{{\cyro}}1 {п}{{\cyrp}}1 {р}{{\cyrr}}1 {с}{{\cyrs}}1 {т}{{\cyrt}}1
+	{у}{{\cyru}}1 {ф}{{\cyrf}}1 {х}{{\cyrh}}1 {ц}{{\cyrc}}1 {ч}{{\cyrch}}1
+	{ш}{{\cyrsh}}1 {щ}{{\cyrshch}}1 {ъ}{{\cyrhrdsn}}1 {ы}{{\cyrery}}1 {ь}{{\cyrsftsn}}1
+	{э}{{\cyrerev}}1 {ю}{{\cyryu}}1 {я}{{\cyrya}}1
+	{А}{{\CYRA}}1 {Б}{{\CYRB}}1 {В}{{\CYRV}}1 {Г}{{\CYRG}}1 {Д}{{\CYRD}}1
+	{Е}{{\CYRE}}1 {Ё}{{\CYRYO}}1 {Ж}{{\CYRZH}}1 {З}{{\CYRZ}}1 {И}{{\CYRI}}1
+	{Й}{{\CYRISHRT}}1 {К}{{\CYRK}}1 {Л}{{\CYRL}}1 {М}{{\CYRM}}1 {Н}{{\CYRN}}1
+	{О}{{\CYRO}}1 {П}{{\CYRP}}1 {Р}{{\CYRR}}1 {С}{{\CYRS}}1 {Т}{{\CYRT}}1
+	{У}{{\CYRU}}1 {Ф}{{\CYRF}}1 {Х}{{\CYRH}}1 {Ц}{{\CYRC}}1 {Ч}{{\CYRCH}}1
+	{Ш}{{\CYRSH}}1 {Щ}{{\CYRSHCH}}1 {Ъ}{{\CYRHRDSN}}1 {Ы}{{\CYRERY}}1 {Ь}{{\CYRSFTSN}}1
+	{Э}{{\CYREREV}}1 {Ю}{{\CYRYU}}1 {Я}{{\CYRYA}}1
+}
+
+\begin{document}
+	
+	% --- ТИТУЛЬНЫЙ ЛИСТ ---
+	\begin{titlepage}
+		\centering
+		{\large\bfseries Московский физико-технический институт \\ (национальный исследовательский университет) \par}
+		\vspace{0.3cm}
+		{\normalsize Физтех-школа радиотехники и компьютерных технологий (ФРКТ) \par}
+		
+		\vspace{4.5cm}
+		
+		{\Large\bfseries ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ \par}
+		\vspace{0.5cm}
+		{\LARGE\bfseries «Численное дифференцирование» \par}
+		
+		\vspace{4.5cm}
+		
+		\begin{flushright}
+			\begin{minipage}{0.55\textwidth}
+				\raggedright
+				\textbf{Выполнил:} \\
+				студент 3 курса, группа Б01-404 \\
+				Старостин Александр Александрович
+			\end{minipage}
+		\end{flushright}
+		
+		\vfill
+		
+		{\large Долгопрудный, ноябрь 2026 \par}
+	\end{titlepage}
+	
+	\tableofcontents
+	\newpage
+	
+	% --- 1. ПОСТАНОВКА ЗАДАЧИ ---
+	\section{Постановка задачи}
+	
+	Целью работы является исследование точности и вычислительной устойчивости различных конечно-разностных формул численного дифференцирования в зависимости от величины шага сетки $h_n$.
+	
+	\subsection{Исследуемые функции}
+	Численное дифференцирование проводится в точке $x_0 = 1.0$ для пяти гладких функций, для которых также вычислены точные аналитические производные:
+	\begin{enumerate}
+		\item $f_1(x) = \sin(x^2), \qquad f_1'(x) = 2x \cos(x^2);$
+		\item $f_2(x) = \cos(\sin(x)), \qquad f_2'(x) = -\sin(\sin(x))\cos(x);$
+		\item $f_3(x) = \exp(\sin(\cos(x))), \qquad f_3'(x) = -\exp(\sin(\cos(x)))\cos(\cos(x))\sin(x);$
+		\item $f_4(x) = \ln(x + 3), \qquad f_4'(x) = \dfrac{1}{x + 3};$
+		\item $f_5(x) = (x + 3)^{0.5}, \qquad f_5'(x) = \dfrac{0.5}{\sqrt{x + 3}}.$
+	\end{enumerate}
+	
+	\subsection{Сетка шагов дифференцирования}
+	Вычисления выполняются на последовательности шагов:
+	\[
+	h_n = \frac{2}{2^n}, \qquad n = 1, 2, 3, \dots, 21.
+	\]
+	Таким образом, шаг $h_n$ изменяется от $h_1 = 1$ до $h_{21} = 2^{-20} \approx 9.54 \cdot 10^{-7}$.
+	
+	\subsection{Методы численного дифференцирования}
+	Для каждой функции применяются 5 конечно-разностных схем различного порядка точности:
+	\begin{enumerate}
+		\item \textbf{Правая разность} (1-й порядок точности, $O(h)$):
+		\[
+		f'(x) \approx \frac{f(x + h) - f(x)}{h}.
+		\]
+		\item \textbf{Левая разность} (1-й порядок точности, $O(h)$):
+		\[
+		f'(x) \approx \frac{f(x) - f(x - h)}{h}.
+		\]
+		\item \textbf{Центральная разность} (2-й порядок точности, $O(h^2)$):
+		\[
+		f'(x) \approx \frac{f(x + h) - f(x - h)}{2h}.
+		\]
+		\item \textbf{Схема 4-го порядка точности} ($O(h^4)$):
+		\[
+		f'(x) \approx \frac{4}{3} \cdot \frac{f(x + h) - f(x - h)}{2h} - \frac{1}{3} \cdot \frac{f(x + 2h) - f(x - 2h)}{4h}.
+		\]
+		\item \textbf{Схема 6-го порядка точности} ($O(h^6)$):
+		\[
+		f'(x) \approx \frac{3}{2} \cdot \frac{f(x + h) - f(x - h)}{2h} - \frac{3}{5} \cdot \frac{f(x + 2h) - f(x - 2h)}{4h} + \frac{1}{10} \cdot \frac{f(x + 3h) - f(x - 3h)}{6h}.
+		\]
+	\end{enumerate}
+	
+	Для каждого метода вычисляется абсолютная погрешность:
+	\[
+	\Delta(h_n) = \left| f'_{\text{числ}}(x_0, h_n) - f'_{\text{точн}}(x_0) \right|.
+	\]
+	
+	% --- 2. РЕЗУЛЬТАТЫ РАСЧЕТОВ ---
+	\section{Результаты расчетов}
+	
+	На рисунках~\ref{fig:graph1}--\ref{fig:graph5} представлены графики зависимости абсолютной погрешности $\Delta(h_n)$ от шага дифференцирования $h_n$ в двойном логарифмическом масштабе для всех пяти функций.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.86\textwidth]{../img/graph_1.png}
+		\caption{Зависимость абсолютной погрешности от шага $h$ для $f_1(x) = \sin(x^2)$ в точке $x_0 = 1.0$.}
+		\label{fig:graph1}
+	\end{figure}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.86\textwidth]{../img/graph_2.png}
+		\caption{Зависимость абсолютной погрешности от шага $h$ для $f_2(x) = \cos(\sin(x))$ в точке $x_0 = 1.0$.}
+		\label{fig:graph2}
+	\end{figure}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.86\textwidth]{../img/graph_3.png}
+		\caption{Зависимость абсолютной погрешности от шага $h$ для $f_3(x) = \exp(\sin(\cos(x)))$ в точке $x_0 = 1.0$.}
+		\label{fig:graph3}
+	\end{figure}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.86\textwidth]{../img/graph_4.png}
+		\caption{Зависимость абсолютной погрешности от шага $h$ для $f_4(x) = \ln(x + 3)$ в точке $x_0 = 1.0$.}
+		\label{fig:graph4}
+	\end{figure}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.86\textwidth]{../img/graph_5.png}
+		\caption{Зависимость абсолютной погрешности от шага $h$ для $f_5(x) = (x + 3)^{0.5}$ в точке $x_0 = 1.0$.}
+		\label{fig:graph5}
+	\end{figure}
+	
+	% --- 3. АНАЛИЗ РЕЗУЛЬТАТОВ И ВЫВОДЫ ---
+	\section{Анализ результатов и выводы}
+	
+	\begin{enumerate}
+		\item \textbf{Подтверждение теоретических порядков точности.} На участках доминирования погрешности аппроксимации (при сравнительно больших значениях $h$) зависимость $\lg \Delta$ от $\lg h$ имеет линейный характер:
+		\[
+		\Delta(h) \approx C \cdot h^p \implies \lg \Delta(h) \approx p \lg h + \lg C,
+		\]
+		где тангенс угла наклона прямой $p$ строго соответствует теоретическому порядку точности схемы:
+		\begin{itemize}
+			\item для методов 1 и 2 наклон равен $p = 1$ ($O(h)$);
+			\item для метода 3 наклон равен $p = 2$ ($O(h^2)$);
+			\item для метода 4 наклон равен $p = 4$ ($O(h^4)$);
+			\item для метода 5 наклон равен $p = 6$ ($O(h^6)$) — погрешность убывает наиболее быстро.
+		\end{itemize}
+		
+		\item \textbf{Влияние ошибок округления и оптимальный шаг $h_{\text{опт}}$.} При уменьшении шага $h$ ниже некоторого критического порога начинает сказываться ограниченная точность представления чисел с плавающей точкой (\texttt{float64}, машинный эпсилон $\varepsilon_{\text{маш}} \approx 2.22 \cdot 10^{-16}$). Из-за вычитания близких чисел в числителе возникает потеря значащих цифр, и ошибка округления растет пропорционально $\varepsilon_{\text{маш}} / h$. В результате на графиках наблюдается характерный V-образный излом:
+		\begin{itemize}
+			\item для схемы 6-го порядка минимум погрешности ($\sim 10^{-13}$) достигается уже при $h \approx 10^{-2}$;
+			\item для схемы 4-го порядка минимум ($\sim 10^{-12}$) достигается при $h \approx 10^{-3}$;
+			\item для схемы 2-го порядка минимум ($\sim 10^{-11}$) достигается при $h \approx 10^{-5}$.
+		\end{itemize}
+		
+		\item \textbf{Особенность графика для функции $f_5(x) = (x + 3)^{0.5}$.} В выбранной точке $x_0 = 1.0$ точное значение производной равно $f_5'(1) = 0.5 / \sqrt{4} = 0.25 = 2^{-2}$, а шаги $h_n = 2 / 2^n$ также являются точными степенями двойки. При малых $h$ после округления в двоичной арифметике IEEE~754 численное значение производной может в точности совпасть с $0.25$, давая $\Delta(h_n) = 0$. Поскольку $\lg(0) = -\infty$, в этих точках кривая на логарифмическом графике прерывается и уходит вертикально вниз.
+	\end{enumerate}
+	
+	% --- ПРИЛОЖЕНИЕ ---
+	\newpage
+	\section*{Приложение. Листинг программы на Python}
+	\addcontentsline{toc}{section}{Приложение. Листинг программы на Python}
+	
+	\begin{lstlisting}[caption={Текст программы \texttt{numerical\_differentiation.py}}]
+import os
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Создаем папку img, если она не существует
+os.makedirs("img", exist_ok=True)
+
+# Функция для закрытия всех окон по нажатию Esc или Q
+def close_all_windows(event):
+	if event.key in ("escape", "q", "Q", "й", "Й"):
+		plt.close("all")
+
+# Точка, в которой вычисляется производная
+x0 = 1.0
+
+# Массив шагов h_n = 2 / 2^n для n = 1..21
+n = np.arange(1, 22)
+h = 2.0 / (2.0 ** n)
+
+# Список функций и их точных аналитических производных
+functions = [
+	(
+		r"$f(x) = \sin(x^2)$",
+		lambda x: np.sin(x**2),
+		lambda x: 2 * x * np.cos(x**2)
+	),
+	(
+		r"$f(x) = \cos(\sin(x))$",
+		lambda x: np.cos(np.sin(x)),
+		lambda x: -np.sin(np.sin(x)) * np.cos(x)
+	),
+	(
+		r"$f(x) = \exp(\sin(\cos(x)))$",
+		lambda x: np.exp(np.sin(np.cos(x))),
+		lambda x: np.exp(np.sin(np.cos(x))) * np.cos(np.cos(x)) * (-np.sin(x))
+	),
+	(
+	r"$f(x) = \ln(x + 3)$",
+	lambda x: np.log(x + 3.0),
+	lambda x: 1.0 / (x + 3.0)
+	),
+	(
+		r"$f(x) = (x + 3)^{0.5}$",
+		lambda x: np.sqrt(x + 3.0),
+		lambda x: 0.5 / np.sqrt(x + 3.0)
+	)
+]
+
+# 5 методов численного дифференцирования
+methods = [
+	(
+		"Метод 1: Правая разность O(h)",
+		lambda f, x, h: (f(x + h) - f(x)) / h
+	),
+	(
+		"Метод 2: Левая разность O(h)",
+		lambda f, x, h: (f(x) - f(x - h)) / h
+	),
+	(
+		"Метод 3: Центральная разность O(h^2)",
+		lambda f, x, h: (f(x + h) - f(x - h)) / (2.0 * h)
+	),
+	(
+		"Метод 4: 4-й порядок точности O(h^4)",
+		lambda f, x, h: (4.0 / 3.0) * (f(x + h) - f(x - h)) / (2.0 * h)
+						- (1.0 / 3.0) * (f(x + 2.0 * h) - f(x - 2.0 * h)) / (4.0 * h)
+	),
+	(
+		"Метод 5: 6-й порядок точности O(h^6)",
+		lambda f, x, h: (3.0 / 2.0) * (f(x + h) - f(x - h)) / (2.0 * h)
+						- (3.0 / 5.0) * (f(x + 2.0 * h) - f(x - 2.0 * h)) / (4.0 * h)
+						+ (1.0 / 10.0) * (f(x + 3.0 * h) - f(x - 3.0 * h)) / (6.0 * h)
+	)
+]
+
+# Построение 5 графиков в отдельных окнах
+for idx, (title, f, df_exact) in enumerate(functions, start=1):
+	fig = plt.figure(num=f"График {idx}: {title}", figsize=(9, 6))
+	fig.canvas.mpl_connect("key_press_event", close_all_windows)
+
+	exact_val = df_exact(x0)
+
+	for method_name, method_func in methods:
+		approx_val = method_func(f, x0, h)
+		abs_error = np.abs(approx_val - exact_val)
+
+		# Построение в логарифмическом масштабе по обеим осям
+		plt.loglog(h, abs_error, marker='o', markersize=4, label=method_name)
+
+	plt.title(f"Зависимость абсолютной погрешности от шага h для {title} (x = {x0})")
+	plt.xlabel("Шаг дифференцирования h (log scale)")
+	plt.ylabel("Абсолютная погрешность |f'_числ - f'_точн| (log scale)")
+	plt.grid(True, which="both", linestyle="--", alpha=0.6)
+	plt.legend()
+	plt.tight_layout()
+
+	# Сохранение графика в папку img
+	plt.savefig(f"img/graph_{idx}.png", dpi=300)
+
+# Отобразить все 5 окон одновременно
+plt.show()
+	
+	\end{lstlisting}
+	
+\end{document}
